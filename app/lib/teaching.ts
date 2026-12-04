@@ -34,6 +34,105 @@ export type Student = {
 };
 export type Payment = { studentId: string; month: string; paid: boolean };
 
+// ---------------- lesson tracking ----------------
+
+// A material attached to a lesson (a video, a worksheet, a handout).
+export type LessonMaterial = {
+  id: string;
+  title: string;
+  url: string;
+  kind: string;
+  order: number;
+};
+
+// A single lesson, with the teacher's own progress folded in.
+//
+// The two ticks are independent: a lesson can be covered while its homework
+// is still outstanding. The dates record when each tick was set.
+export type Lesson = {
+  id: string;
+  title: string;
+  order: number;
+  completed: boolean;
+  completedAt: string | null;
+  homeworkDone: boolean;
+  homeworkCompletedAt: string | null;
+  note: string;
+  materials: LessonMaterial[];
+};
+
+// A group of lessons within a chapter (a "[BÀI N]" block).
+export type LessonSection = {
+  id: string;
+  title: string;
+  order: number;
+  lessons: Lesson[];
+};
+
+// A chapter of the curriculum.
+export type LessonChapter = {
+  id: string;
+  title: string;
+  order: number;
+  sections: LessonSection[];
+};
+
+// A course, which owns the chapters.
+export type LessonCourse = {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  order: number;
+  chapters: LessonChapter[];
+};
+
+// A course with only its counters — enough to render the course menu.
+export type LessonCourseSummary = {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  order: number;
+  totalLessons: number;
+  taughtLessons: number;
+  homeworkLessons: number;
+};
+
+export const apiLessons = {
+  // The whole curriculum with progress folded in.
+  list: () => req<LessonCourse[]>("/api/lessons"),
+
+  // A short summary of every course — used by the course menu.
+  listCourses: () => req<LessonCourseSummary[]>("/api/lessons/courses"),
+
+  // Whether the signed-in account may use the lesson tracker.
+  access: () => req<{ allowed: boolean }>("/api/lessons/access"),
+
+  // Flips a tick and/or saves a note.
+  //
+  // The two ticks are independent, so only the one that changed is sent.
+  setProgress: (
+    lessonId: string,
+    patch: {
+      completed?: boolean;
+      homeworkDone?: boolean;
+      note?: string;
+    }
+  ) =>
+    req<Lesson>(`/api/lessons/${lessonId}/progress`, {
+      method: "PUT",
+      body: JSON.stringify(patch),
+    }),
+
+  addMaterial: (lessonId: string, title: string, url: string, kind: string) =>
+    req<LessonMaterial>(`/api/lessons/${lessonId}/materials`, {
+      method: "POST",
+      body: JSON.stringify({ title, url, kind }),
+    }),
+
+  removeMaterial: (materialId: string) =>
+    req<void>(`/api/lessons/materials/${materialId}`, { method: "DELETE" }),
+};
+
 // The last username is kept so the login form can pre-fill it. This is only
 // a convenience — it is not a credential and grants no access.
 export function setLastUsername(username: string) {

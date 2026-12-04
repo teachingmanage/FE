@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import {
   ClassItem,
   Payment,
@@ -43,6 +44,11 @@ const btnGhost =
 const btnDanger =
   "rounded-xl border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-600 shadow-sm transition hover:bg-red-50 active:scale-[.98]";
 const labelCls = "mb-1 block text-xs font-semibold tracking-wide text-slate-600 uppercase";
+
+// The only account that may use the lesson tracker ("bài học của tôi").
+// The backend enforces the same rule, so this constant only decides whether
+// the link is shown.
+const LESSON_TRACKER_USERNAME = "thanhvjp";
 
 // Reads "today" on the client only, so `new Date()` never runs during prerender.
 // The server snapshot is empty, which is what keeps the build prerender-safe.
@@ -849,6 +855,17 @@ export default function TeachingApp({ apiAddress }: { apiAddress: string }) {
             </span>
           </div>
           <div className="flex items-center gap-3">
+            {/* The lesson tracker is only shown to the account that owns it.
+                The server enforces the same rule, so hiding the link here is
+                a convenience, not the security boundary. */}
+            {user.username.toLowerCase() === LESSON_TRACKER_USERNAME && (
+              <Link
+                href="/lessons"
+                className="hidden rounded-xl bg-white/15 px-3.5 py-2 text-sm font-bold text-white shadow transition hover:bg-white/25 active:scale-[.97] sm:block"
+              >
+                📖 {t("myLessons")}
+              </Link>
+            )}
             <InstallButton label={t("installApp")} iosLabel={t("installIosHint")} />
             <LangToggle lang={lang} onChange={setLang} variant="dark" />
             <span className="hidden items-center gap-2 rounded-full bg-white/15 py-1.5 pr-4 pl-1.5 text-sm font-semibold text-white sm:flex">

@@ -1,0 +1,108 @@
+▲ Next.js 16.4.3 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.79:3000
+- Environments: .env.local
+✓ Ready in 751ms
+✓ Running next.config.ts took 47ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ✓ agentFeedback
+
+ GET / 200 in 448ms (next.js: 222ms, application-code: 226ms)
+⚠ Your version of Next.js is affected by a known security vulnerability. This command is continuing after the upgrade reminder.
+Reference: https://registry.npmjs.org/-/npm/v1/security/advisories/bulk
+ GET /api/api-proxy/api/auth/me 404 in 1338ms (next.js: 1200ms, application-code: 139ms)
+ GET /api/api-proxy/api/auth/me 404 in 125ms (next.js: 8ms, application-code: 117ms)
+ GET /api/api-proxy/api/auth/me 401 in 22ms (next.js: 7ms, application-code: 15ms)
+ GET / 200 in 61ms (next.js: 5ms, application-code: 56ms)
+ GET /api/api-proxy/api/auth/me 404 in 125ms (next.js: 9ms, application-code: 116ms)
+ GET /api/api-proxy/api/auth/me 404 in 111ms (next.js: 1.5ms, application-code: 110ms)
+ POST /api/api-proxy/api/auth/login 401 in 250ms (next.js: 9ms, application-code: 240ms)
+ GET /lessons 200 in 62ms (next.js: 13ms, application-code: 50ms)
+ GET /api/api-proxy/api/auth/me 404 in 128ms (next.js: 14ms, application-code: 115ms)
+ GET /api/api-proxy/api/auth/me 404 in 111ms (next.js: 1.6ms, application-code: 109ms)
+ GET / 200 in 38ms (next.js: 5ms, application-code: 33ms)
+ GET /api/api-proxy/api/auth/me 404 in 131ms (next.js: 13ms, application-code: 118ms)
+ GET /api/api-proxy/api/auth/me 404 in 113ms (next.js: 1.3ms, application-code: 112ms)
+ POST /api/api-proxy/api/auth/login 200 in 421ms (next.js: 10ms, application-code: 411ms)
+ GET /api/api-proxy/api/classes 200 in 116ms (next.js: 1.7ms, application-code: 114ms)
+ GET /api/api-proxy/api/classes 200 in 109ms (next.js: 1.6ms, application-code: 108ms)
+ GET /api/api-proxy/api/auth/me 200 in 116ms (next.js: 7ms, application-code: 110ms)
+ GET /api/api-proxy/api/lessons/access 200 in 126ms (next.js: 8ms, application-code: 117ms)
+ GET /api/api-proxy/api/lessons/courses 200 in 745ms (next.js: 1.2ms, application-code: 744ms)
+ GET /lessons 200 in 37ms (next.js: 1.7ms, application-code: 35ms)
+ GET /api/api-proxy/api/auth/me 200 in 128ms (next.js: 11ms, application-code: 117ms)
+ GET /api/api-proxy/api/auth/me 200 in 112ms (next.js: 1.8ms, application-code: 110ms)
+ GET /api/api-proxy/api/lessons/access 200 in 108ms (next.js: 1.4ms, application-code: 106ms)
+ GET /api/api-proxy/api/lessons/courses 200 in 713ms (next.js: 1.6ms, application-code: 711ms)
+ GET /lessons 200 in 38ms (next.js: 1.4ms, application-code: 37ms)
+ GET /api/api-proxy/api/auth/me 200 in 166ms (next.js: 15ms, application-code: 151ms)
+ GET /api/api-proxy/api/auth/me 200 in 110ms (next.js: 1.5ms, application-code: 109ms)
+ GET /api/api-proxy/api/lessons/access 200 in 110ms (next.js: 2.0ms, application-code: 108ms)
+ GET /api/api-proxy/api/lessons/courses 200 in 714ms (next.js: 1.5ms, application-code: 712ms)
+ GET /lessons/course/c0962a9d-4da8-48d6-93ed-c0a0e58364ad 200 in 629ms (next.js: 11ms, generate-params: 588ms, application-code: 30ms)
+ GET /api/api-proxy/api/auth/me 200 in 140ms (next.js: 18ms, application-code: 122ms)
+ GET /api/api-proxy/api/auth/me 200 in 115ms (next.js: 1.4ms, application-code: 113ms)
+ GET /api/api-proxy/api/lessons/access 200 in 149ms (next.js: 4ms, application-code: 145ms)
+Error: Route "/lessons/course/[courseId]": Next.js encountered URL data `useParams()` in a Client Component outside of `<Suspense>`.
+
+This blocks prerendering because the value is only available at runtime.
+
+Ways to fix this:
+  - [stream] Wrap the component in `<Suspense fallback={...}>` so the hook value streams in after prerendering
+  - [block] Set `export const instant = false` to allow a blocking route
+
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-client-hook
+    at CoursePage (app\lessons\course\[courseId]\page.tsx:35:27)
+  33 |
+  34 | export default function CoursePage() {
+> 35 |   const params = useParams<{ courseId: string }>();
+     |                           ^
+  36 |   const courseId = params?.courseId ?? "";
+  37 |
+  38 |   const { user, lang, t, sessionResolved, noAccess } = useLessonSession(); {
+  digest: 'CLIENT_HOOK_DYNAMIC'
+}
+ GET /api/api-proxy/api/lessons 200 in 841ms (next.js: 4ms, application-code: 837ms)
+ PUT /api/api-proxy/api/lessons/31e871a4-2a82-45c9-9345-f28bce870c47/progress 200 in 1251ms (next.js: 7ms, application-code: 1244ms)
+ PUT /api/api-proxy/api/lessons/31e871a4-2a82-45c9-9345-f28bce870c47/progress 200 in 565ms (next.js: 7ms, application-code: 558ms)
+ PUT /api/api-proxy/api/lessons/31e871a4-2a82-45c9-9345-f28bce870c47/progress 200 in 584ms (next.js: 15ms, application-code: 569ms)
+ GET /lessons 200 in 36ms (next.js: 1.5ms, application-code: 35ms)
+ GET /api/api-proxy/api/auth/me 200 in 130ms (next.js: 11ms, application-code: 119ms)
+ GET /api/api-proxy/api/auth/me 200 in 115ms (next.js: 1.9ms, application-code: 113ms)
+ GET /api/api-proxy/api/lessons/access 200 in 113ms (next.js: 1.2ms, application-code: 111ms)
+ GET /api/api-proxy/api/lessons/courses 200 in 1363ms (next.js: 1.1ms, application-code: 1362ms)
+✓ Compiled in 368ms
+ GET /lessons/course/c0962a9d-4da8-48d6-93ed-c0a0e58364ad 200 in 85ms (next.js: 3ms, generate-params: 6ms, application-code: 76ms)
+ GET /api/api-proxy/api/auth/me 200 in 131ms (next.js: 10ms, application-code: 120ms)
+ GET /api/api-proxy/api/auth/me 200 in 119ms (next.js: 2ms, application-code: 117ms)
+ GET /api/api-proxy/api/lessons/access 200 in 117ms (next.js: 3ms, application-code: 115ms)
+ GET /api/api-proxy/api/lessons 200 in 846ms (next.js: 1.7ms, application-code: 844ms)
+ GET /lessons 200 in 34ms (next.js: 1.9ms, application-code: 32ms)
+ GET /api/api-proxy/api/auth/me 200 in 127ms (next.js: 10ms, application-code: 118ms)
+ GET /api/api-proxy/api/auth/me 200 in 111ms (next.js: 1.2ms, application-code: 110ms)
+ GET /api/api-proxy/api/lessons/access 200 in 112ms (next.js: 1.0ms, application-code: 111ms)
+ GET /api/api-proxy/api/lessons/courses 200 in 737ms (next.js: 1.3ms, application-code: 735ms)
+ GET / 200 in 37ms (next.js: 1.8ms, application-code: 35ms)
+ GET /api/api-proxy/api/auth/me 200 in 129ms (next.js: 11ms, application-code: 118ms)
+ GET /api/api-proxy/api/auth/me 200 in 112ms (next.js: 2.0ms, application-code: 110ms)
+ GET /api/api-proxy/api/classes 200 in 124ms (next.js: 1.3ms, application-code: 123ms)
+ GET /api/api-proxy/api/classes 200 in 114ms (next.js: 2.0ms, application-code: 112ms)
+ GET /lessons 200 in 54ms (next.js: 8ms, application-code: 45ms)
+ GET /api/api-proxy/api/auth/me 200 in 124ms (next.js: 9ms, application-code: 115ms)
+ GET /api/api-proxy/api/auth/me 200 in 115ms (next.js: 1.2ms, application-code: 114ms)
+ GET /api/api-proxy/api/lessons/access 200 in 114ms (next.js: 1.8ms, application-code: 112ms)
+ GET /api/api-proxy/api/lessons/courses 200 in 728ms (next.js: 2ms, application-code: 725ms)
+✓ Compiled in 34ms
+✓ Compiled in 35ms
+ GET /lessons 200 in 61ms (next.js: 7ms, application-code: 54ms)
+ GET /api/api-proxy/api/auth/me 200 in 847ms (next.js: 11ms, application-code: 837ms)
+ GET /api/api-proxy/api/auth/me 200 in 123ms (next.js: 7ms, application-code: 116ms)
+ GET /api/api-proxy/api/lessons/access 200 in 119ms (next.js: 1.4ms, application-code: 118ms)
+ GET /api/api-proxy/api/lessons/courses 200 in 1376ms (next.js: 1.8ms, application-code: 1374ms)
+ GET /lessons/course/c0962a9d-4da8-48d6-93ed-c0a0e58364ad 200 in 47ms (next.js: 4ms, generate-params: 7ms, application-code: 36ms)
+ GET /api/api-proxy/api/auth/me 200 in 931ms (next.js: 18ms, application-code: 913ms)
+ GET /api/api-proxy/api/auth/me 200 in 115ms (next.js: 1.9ms, application-code: 113ms)
+ GET /api/api-proxy/api/lessons/access 200 in 114ms (next.js: 2.0ms, application-code: 112ms)
+ GET /api/api-proxy/api/lessons 200 in 1559ms (next.js: 3ms, application-code: 1557ms)
