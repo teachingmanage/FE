@@ -1,20 +1,43 @@
 // API client for the .NET backend.
 //
-// Requests go through the same-origin Next.js proxy at /api/api-proxy, which
-// forwards to the backend. This keeps the frontend working no matter whether
-// the backend is started with the `http` or the `https` launch profile —
-// pointing the browser straight at a TLS-only port would fail with
-// "Failed to fetch".
+// Requests go straight to the backend address configured in
+// NEXT_PUBLIC_API_URL (see .env.local) — the frontend's own origin is not
+// used for API calls. The backend enables CORS for this app, so the browser
+// can call it directly.
 //
-// The session itself lives in httpOnly cookies set by /api/session, so the
-// browser sends the credentials back on every request. That means a page
-// reload (or a browser restart) keeps the user signed in without any
-// client-side token handling.
-const API_URL =
-  (typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_URL) ||
-    "/api/api-proxy";
+// The session is a bearer token kept in localStorage: it is sent in the
+// Authorization header on every request and survives page reloads and
+// browser restarts.
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+
+// The backend base URL, for code that needs to build a request by hand.
+export const apiBaseUrl = API_URL;
 
 const LAST_USER_KEY = "teaching_last_user";
+const TOKEN_KEY = "teaching_token";
+const REMEMBER_KEY = "teaching_remember";
+
+function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function setToken(token: string | null) {
+  if (typeof window === "undefined") return;
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+function getRememberToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(REMEMBER_KEY);
+}
+
+function setRememberToken(token: string | null | undefined) {
+  if (typeof window === "undefined") return;
+  if (token) localStorage.setItem(REMEMBER_KEY, token);
+  else localStorage.removeItem(REMEMBER_KEY);
+}
 
 export type User = { id: string; name: string; username: string; email: string };
 export type ClassItem = {
@@ -219,15 +242,7 @@ export function setSessionUser(user: User | null) {
 }
 
 async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
-  // `credentials: "include"` makes the browser send the session cookies.
-  const res = await fetch(`${API_URL}${path}`, {
-    ...opts,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(opts.headers ?? {}),
-    },
-  });
+  const res = await send(path, opts);
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   let data: unknown = null;
@@ -248,6 +263,57 @@ async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+// Sends one request to the backend. When the access token was rejected and a
+// remember token exists, the session is refreshed once and the request is
+// retried, so a long-lived "keep me signed in" session keeps working.
+async function send(path: string, opts: RequestInit = {}): Promise<Response> {
+  const doFetch = (token: string | null) =>
+    fetch(`${API_URL}${path}`, {
+      ...opts,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(opts.headers ?? {}),
+      },
+    });
+
+  let res = await doFetch(getToken());
+
+  const isAuthCall = path.startsWith("/api/auth/login") ||
+    path.startsWith("/api/auth/register") ||
+    path.startsWith("/api/auth/refresh");
+  if (res.status === 401 && !isAuthCall) {
+    const remember = getRememberToken();
+    if (remember && (await refreshSession(remember))) {
+      res = await doFetch(getToken());
+    }
+  }
+  return res;
+}
+
+// Exchanges the remember token for a fresh access token.
+async function refreshSession(rememberToken: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_URL}/api/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rememberToken }),
+    });
+    if (!res.ok) {
+      setToken(null);
+      setRememberToken(null);
+      return false;
+    }
+    const data = (await res.json()) as AuthResponse;
+    if (!data.token) return false;
+    setToken(data.token);
+    setRememberToken(data.rememberToken);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 type AuthResponse = {
   id: string;
   name: string;
@@ -265,12 +331,13 @@ export async function apiRegister(
   password: string,
   rememberMe: boolean
 ) {
-  // The proxy stores the tokens in httpOnly cookies on its way back, so the
-  // browser sends them automatically from now on.
+  // The tokens are kept in localStorage so the session survives reloads.
   const r = await req<AuthResponse>("/api/auth/register", {
     method: "POST",
     body: JSON.stringify({ name, username, email, password, rememberMe }),
   });
+  setToken(r.token);
+  setRememberToken(rememberMe ? r.rememberToken : null);
   setLastUsername(username);
   setSessionUser({ id: r.id, name: r.name, username: r.username, email: r.email });
   return r;
@@ -285,14 +352,23 @@ export async function apiLogin(
     method: "POST",
     body: JSON.stringify({ username, password, rememberMe }),
   });
+  setToken(r.token);
+  setRememberToken(rememberMe ? r.rememberToken : null);
   setLastUsername(username);
   setSessionUser({ id: r.id, name: r.name, username: r.username, email: r.email });
   return r;
 }
 
-// Restores the session from the httpOnly cookie. The proxy exchanges the
-// remember cookie for a fresh access token when needed.
+// Restores the session from the stored token. When the access token is gone
+// or expired, the remember token is exchanged for a fresh one first.
 export async function apiRestoreSession(): Promise<User | null> {
+  if (!getToken() && getRememberToken()) {
+    await refreshSession(getRememberToken()!);
+  }
+  if (!getToken()) {
+    setSessionUser(null);
+    return null;
+  }
   try {
     const u = await req<User>("/api/auth/me");
     setSessionUser(u);
@@ -303,14 +379,23 @@ export async function apiRestoreSession(): Promise<User | null> {
   }
 }
 
-// Clears the cookies and the in-memory session.
+// Revokes the remember token, clears the stored tokens and the in-memory
+// session.
 export async function apiLogout() {
-  try {
-    await fetch("/api/session", { method: "DELETE", credentials: "include" });
-  } catch {
-    // The cookies are cleared by the server; a network failure here must not
-    // keep the user stuck in a signed-in state.
+  const remember = getRememberToken();
+  if (remember) {
+    try {
+      await fetch(`${API_URL}/api/auth/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rememberToken: remember }),
+      });
+    } catch {
+      // A backend hiccup here must not keep the user stuck signed in.
+    }
   }
+  setToken(null);
+  setRememberToken(null);
   setSessionUser(null);
 }
 

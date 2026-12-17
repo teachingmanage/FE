@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { apiBaseUrl } from "@/app/lib/teaching";
 
 // The 11 free-form columns of the single test record:
 // "test" plus "test1".."test10". The backend also accepts PascalCase
@@ -43,8 +44,7 @@ export default function TestPage() {
 
     const load = async () => {
       try {
-        const res = await fetch("/api/api-proxy/api/test", {
-          credentials: "include",
+        const res = await fetch(`${apiBaseUrl}/api/test`, {
           cache: "no-store",
         });
         if (!alive) return;
