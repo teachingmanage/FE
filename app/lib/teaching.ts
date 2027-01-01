@@ -156,6 +156,101 @@ export const apiLessons = {
     req<void>(`/api/lessons/materials/${materialId}`, { method: "DELETE" }),
 };
 
+// ---------------- learning plan ----------------
+
+export type ChapterPlan = {
+  chapterId: string;
+  chapterTitle: string;
+  order: number;
+  lessonCount: number;
+  taughtLessonCount: number;
+  suggestedFinishDate: string | null;
+  finishDate: string | null;
+  completed: boolean;
+  completedAt: string | null;
+};
+
+export type LearningPlan = {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  startDate: string;
+  daysPerWeek: number;
+  targetFinishDate: string | null;
+  note: string;
+  totalSessions: number;
+  lastSessionAt: string | null;
+  chapters: ChapterPlan[];
+};
+
+export type LearningPlanPatch = {
+  startDate?: string;
+  daysPerWeek?: number;
+  targetFinishDate?: string | null;
+  note?: string;
+  regenerateDates?: boolean;
+  chapters?: { chapterId: string; finishDate?: string | null; useSuggested?: boolean }[];
+};
+
+export const apiLearningPlans = {
+  list: () => req<LearningPlan[]>("/api/learning-plans"),
+  getForCourse: (courseId: string) =>
+    req<LearningPlan>(`/api/learning-plans/course/${courseId}`),
+  upsert: (courseId: string, patch: LearningPlanPatch) =>
+    req<LearningPlan>(`/api/learning-plans/course/${courseId}`, {
+      method: "PUT",
+      body: JSON.stringify(patch),
+    }),
+  patchChapter: (
+    chapterId: string,
+    patch: { finishDate?: string | null; completed?: boolean }
+  ) =>
+    req<ChapterPlan>(`/api/learning-plans/chapters/${chapterId}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }),
+  deleteForCourse: (courseId: string) =>
+    req<void>(`/api/learning-plans/course/${courseId}`, { method: "DELETE" }),
+};
+
+// ---------------- pomodoro ----------------
+
+export type PomodoroSession = {
+  id: string;
+  lessonId: string | null;
+  courseId: string | null;
+  chapterPlanId: string | null;
+  focusMinutes: number;
+  breakMinutes: number;
+  completedAt: string;
+  note: string;
+};
+
+export type PomodoroSessionRequest = {
+  focusMinutes?: number;
+  breakMinutes?: number;
+  lessonId?: string | null;
+  courseId?: string | null;
+  chapterPlanId?: string | null;
+  note?: string;
+};
+
+export const apiPomodoro = {
+  list: (courseId?: string) =>
+    req<PomodoroSession[]>(
+      courseId
+        ? `/api/pomodoro/sessions?courseId=${encodeURIComponent(courseId)}`
+        : "/api/pomodoro/sessions"
+    ),
+  add: (session: PomodoroSessionRequest) =>
+    req<PomodoroSession>("/api/pomodoro/sessions", {
+      method: "POST",
+      body: JSON.stringify(session),
+    }),
+  remove: (sessionId: string) =>
+    req<void>(`/api/pomodoro/sessions/${sessionId}`, { method: "DELETE" }),
+};
+
 // The last username is kept so the login form can pre-fill it. This is only
 // a convenience — it is not a credential and grants no access.
 export function setLastUsername(username: string) {
